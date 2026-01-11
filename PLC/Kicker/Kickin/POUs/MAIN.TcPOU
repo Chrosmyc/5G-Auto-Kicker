@@ -1,0 +1,198 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.8">
+  <POU Name="MAIN" Id="{62971a88-a576-486e-8f36-1264bc7a1779}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	counter : INT := 0;
+	plus : INT := 1;
+	
+	targetPos_KL : DINT := 0;
+	oldPos_KL : DINT := 0;
+	moveAbsoluteSwitch_KL : BOOL := TRUE;
+	executeMove1_KL: BOOL := FALSE;
+	executeMove2_KL : BOOL := FALSE;
+	
+	targetPos_DL : DINT := 0;
+	oldPos_DL : DINT := 0;
+	moveAbsoluteSwitch_DL : BOOL := TRUE;
+	executeMove1_DL: BOOL := FALSE;
+	executeMove2_DL : BOOL := FALSE;
+	
+	axis_KL : AXIS_REF;
+	fbPower_KL : MC_Power;
+	enableAxis_KL : BOOL := FALSE;
+	override_KL : LREAL := 100;
+	fbStop_KL : MC_Stop;
+	executeStop_KL : BOOL;
+	fbReset_KL : MC_Reset;
+	executeReset_KL : BOOL;
+	fbHalt_KL : MC_Halt;
+	executeHalt_KL : BOOL := FALSE;
+	fbMoveAbsolute1_KL : MC_MoveAbsolute;
+	executeMoveAbsolute1_KL : BOOL := FALSE;
+	fbMoveAbsolute2_KL : MC_MoveAbsolute;
+	executeMoveAbsolute2_KL : BOOL := FALSE;
+	position_KL : LREAL := 0;
+	velocity_KL : LREAL := 537;
+
+	axis_DL : AXIS_REF;
+	fbPower_DL : MC_Power;
+	enableAxis_DL : BOOL := FALSE;
+	override_DL : LREAL := 100;
+	fbStop_DL : MC_Stop;
+	executeStop_DL : BOOL;
+	fbReset_DL : MC_Reset;
+	executeReset_DL : BOOL;
+	fbHalt_DL : MC_Halt;
+	executeHalt_DL : BOOL := FALSE;
+	fbMoveAbsolute1_DL : MC_MoveAbsolute;
+	executeMoveAbsolute1_DL : BOOL := FALSE;
+	fbMoveAbsolute2_DL : MC_MoveAbsolute;
+	executeMoveAbsolute2_DL : BOOL := FALSE;
+	position_DL : LREAL := 0;
+	velocity_DL : LREAL := 537;	
+
+	udp1: UDPServer;
+	command: DINT;
+	
+	currentKeeperPos : REAL := 0;
+	executeHome_KL : BOOL := FALSE;
+	currentDefensePos : REAL := 0;
+	executeHome_DL : BOOL := FALSE;
+	fbHome_KL : MC_Home;
+	fbHome_DL : MC_Home;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[counter := counter + plus;
+fbPower_KL(
+        Axis            := axis_KL,
+        Enable          := enableAxis_KL,
+        Enable_Positive := enableAxis_KL,
+        Enable_Negative := enableAxis_KL,
+        Override        := override_KL);
+fbPower_DL(
+        Axis            := axis_DL,
+        Enable          := enableAxis_DL,
+        Enable_Positive := enableAxis_DL,
+        Enable_Negative := enableAxis_DL,
+        Override        := override_DL);
+fbStop_KL(
+        Axis            := axis_KL,
+        Execute         := executeStop_KL);
+fbStop_DL(
+        Axis            := axis_DL,
+        Execute         := executeStop_DL);
+fbReset_KL(
+        Axis            := axis_KL,
+        Execute         := executeReset_KL);
+executeReset_KL := FALSE;
+fbReset_DL(
+        Axis            := axis_DL,
+        Execute         := executeReset_DL);
+executeReset_DL := FALSE;		
+fbHalt_KL(
+	Axis := axis_KL,
+	Execute := executeHalt_KL);
+fbHalt_DL(
+	Axis := axis_DL,
+	Execute := executeHalt_DL);
+
+/////////////////////////////////	
+udp1(command => command, // Which command was received
+	keeperTarget => targetPos_KL, defenseTarget => targetPos_DL, //Outputs of move command
+	currentKeeperPos => currentKeeperPos, currentDefensePos => currentDefensePos //Outputs of Home command
+);
+
+CASE command OF
+	// Move command
+	0:	IF targetPos_KL < (oldPos_KL -20) OR targetPos_KL > (oldPos_KL+20) THEN
+			IF moveAbsoluteSwitch_KL THEN
+				executeMove1_KL := TRUE;
+			
+				oldPos_KL := targetPos_KL;
+				moveAbsoluteSwitch_KL := FALSE;
+			ELSE
+				executeMove2_KL := TRUE;
+				
+				oldPos_KL := targetPos_KL;
+				moveAbsoluteSwitch_KL := TRUE;
+			END_IF
+		END_IF
+
+		IF targetPos_DL < (oldPos_DL-20) OR targetPos_DL > (oldPos_DL+20) THEN
+			IF moveAbsoluteSwitch_DL THEN
+				executeMove1_DL := TRUE;
+			
+				oldPos_DL := targetPos_DL;
+				moveAbsoluteSwitch_DL := FALSE;
+			ELSE
+				executeMove2_DL := TRUE;
+				
+				oldPos_DL := targetPos_DL;
+				moveAbsoluteSwitch_DL := TRUE;
+			END_IF
+		END_IF
+	// Home command
+	1:	executeHome_KL := TRUE;
+		executeHome_DL := TRUE;
+	// Enable axis command
+	2:	enableAxis_KL := TRUE;
+		enableAxis_DL := TRUE;
+	// Reset axis command
+	3:	executeReset_KL := TRUE;
+		executeReset_DL := TRUE;
+END_CASE
+
+fbMoveAbsolute1_KL(
+        Axis            := axis_KL, 
+        Execute         := executeMove1_KL, // The command is executed with a positive edge.
+        Position        := targetPos_KL,
+        Velocity        := 40000, 
+        BufferMode      := MC_BufferMode.MC_Aborting,
+        );
+executeMove1_KL := FALSE;	
+fbMoveAbsolute2_KL(
+        Axis            := axis_KL, 
+        Execute         := executeMove2_KL, // The command is executed with a positive edge.
+        Position        := targetPos_KL,
+        Velocity        := 40000, 
+        BufferMode      := MC_BufferMode.MC_Aborting,
+        );
+executeMove2_KL := FALSE;
+
+fbHome_KL(
+		Axis			:= axis_KL,
+		Execute			:= executeHome_KL,
+		Position		:= REAL_TO_LREAL(currentKeeperPos),
+		HomingMode		:= MC_Direct
+);
+executeHome_KL := FALSE;
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+fbMoveAbsolute1_DL(
+        Axis            := axis_DL, 
+        Execute         := executeMove1_DL, // The command is executed with a positive edge.
+        Position        := targetPos_DL,
+        Velocity        := 40000, 
+        BufferMode      := MC_BufferMode.MC_Aborting,
+        );
+executeMove1_DL := FALSE;
+fbMoveAbsolute2_DL(
+        Axis            := axis_DL, 
+        Execute         := executeMove2_DL, // The command is executed with a positive edge.
+        Position        := targetPos_DL,
+        Velocity        := 40000, 
+        BufferMode      := MC_BufferMode.MC_Aborting,
+        );
+executeMove2_DL := FALSE;
+
+fbHome_DL(
+		Axis			:= axis_DL,
+		Execute			:= executeHome_DL,
+		Position		:= REAL_TO_LREAL(currentDefensePos),
+		HomingMode		:= MC_Direct
+);
+executeHome_DL := FALSE;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

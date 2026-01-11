@@ -1,0 +1,33 @@
+#Save Config:
+ros2 service call /vimbax_camera/settings/save vimbax_camera_msgs/srv/SettingsLoadSave "{filename: /home/nvidia/5G-Auto-Kicker/camera_config.xml}"
+
+#Load Config:
+ros2 service call /vimbax_camera/settings/load vimbax_camera_msgs/srv/SettingsLoadSave "{filename: /home/nvidia/5G-Auto-Kicker/camera_config.xml}"
+
+
+
+#Set ExposureTime:
+ros2 service call /vimbax_camera/features/float_set vimbax_camera_msgs/srv/FeatureFloatSet "{feature_name: ExposureTime, value: 5000.0}"
+
+#Set Gain:
+ros2 service call /vimbax_camera/features/float_set vimbax_camera_msgs/srv/FeatureFloatSet "{feature_name: Gain, value: 4.0}"
+
+#Set White Balancing:
+ros2 service call /vimbax_camera/features/enum_set vimbax_camera_msgs/srv/FeatureEnumSet "{feature_name: BalanceWhiteAuto, value: Once}"
+
+
+
+#Beckhoff Display:
+/home/nvidia/Downloads/ax8000_ba_de.pdf - Page 70
+
+#Rosbridge starten
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+
+#Main node starten
+ros2 run main_interface web_node 
+
+#Spezifisches package builden und sourcen
+colcon build --packages-select main_interface && source install/setup.zsh
+
+# Kamera mit Arucos kalibirieren:
+ros2 service call /calibrate_roi kicker_interfaces/srv/CalibrateROI "{}" 

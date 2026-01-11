@@ -1,0 +1,29 @@
+default:
+  image: docker:27.2.0
+  services:
+    - docker:27.2.0-dind
+  before_script:
+    - docker info
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  GIT_SUBMODULE_STRATEGY: recursive
+
+build-job:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -f Dockerfiles/ball_detector_hsv . -t container-registry.gitlab.cc-asp.fraunhofer.de/ipt_300/azubi/5g_kicker/5g-auto-kicker:$CI_COMMIT_REF_SLUG 
+    - docker push container-registry.gitlab.cc-asp.fraunhofer.de/ipt_300/azubi/5g_kicker/5g-auto-kicker:$CI_COMMIT_REF_SLUG
+  
+build-job-main:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -f Dockerfiles/ball_detector_hsv . -t container-registry.gitlab.cc-asp.fraunhofer.de/ipt_300/azubi/5g_kicker/5g-auto-kicker
+    - docker push container-registry.gitlab.cc-asp.fraunhofer.de/ipt_300/azubi/5g_kicker/5g-auto-kicker

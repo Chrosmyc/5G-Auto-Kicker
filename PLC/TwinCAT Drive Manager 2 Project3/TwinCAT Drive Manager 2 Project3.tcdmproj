@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Name>Drive Manager 2</Name>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{b44053e4-7f7a-4285-88a8-47a80a75a804}</ProjectGuid>
+    <TcPath>
+    </TcPath>
+    <AssemblyName>TwinCAT Drive Manager 2 Project3</AssemblyName>
+    <RootNamespace>TwinCAT Drive Manager 2 Project3</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="Term 1 %28AX8620-0000-0105%29.tcdmdrv">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Term 1 %28AX8620-0000-0105%29\Drive 2 %28AX8206-0100-0104%29.tcdmdrv">
+      <SubType>Content</SubType>
+      <DependentUpon>Term 1 (AX8620-0000-0105).tcdmdrv</DependentUpon>
+    </Content>
+  </ItemGroup>
+</Project>

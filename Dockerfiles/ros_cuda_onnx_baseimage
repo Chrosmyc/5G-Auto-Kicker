@@ -1,0 +1,33 @@
+FROM osrf/ros:iron-desktop
+
+RUN apt update
+RUN apt install wget
+
+# Install CUDA
+RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-ubuntu2204.pin
+RUN mv cuda-ubuntu2204.pin /etc/apt/preferences.d/cuda-repository-pin-600
+RUN wget https://developer.download.nvidia.com/compute/cuda/12.6.0/local_installers/cuda-repo-ubuntu2204-12-6-local_12.6.0-560.28.03-1_amd64.deb
+RUN dpkg -i cuda-repo-ubuntu2204-12-6-local_12.6.0-560.28.03-1_amd64.deb
+RUN cp /var/cuda-repo-ubuntu2204-12-6-local/cuda-*-keyring.gpg /usr/share/keyrings/
+RUN apt update
+RUN apt -y install cuda-toolkit-12-6
+
+# Install cuDNN
+RUN wget https://developer.download.nvidia.com/compute/cudnn/9.3.0/local_installers/cudnn-local-repo-ubuntu2204-9.3.0_1.0-1_amd64.deb
+RUN dpkg -i cudnn-local-repo-ubuntu2204-9.3.0_1.0-1_amd64.deb
+RUN cp /var/cudnn-local-repo-ubuntu2204-9.3.0/cudnn-*-keyring.gpg /usr/share/keyrings/
+RUN apt-get update
+RUN apt-get -y install cudnn
+
+# Install ONNX
+RUN wget https://github.com/microsoft/onnxruntime/releases/download/v1.18.1/onnxruntime-linux-x64-gpu-cuda12-1.18.1.tgz
+RUN tar -xf onnxruntime-linux-x64-gpu-cuda12-1.18.1.tgz
+RUN mv onnxruntime-linux-x64-gpu-1.18.1 /opt/onnxruntime
+
+# Add environment varibales
+ENV PATH="/usr/local/cuda/bin:$PATH"
+ENV LD_LIBRARY_PATH="/usr/local/cuda/lib64:/opt/onnxruntime/lib"
+
+# Remove unnecessary files
+RUN rm cuda-repo-ubuntu2204-12-6-local_12.6.0-560.28.03-1_amd64.deb cudnn-local-repo-ubuntu2204-9.3.0_1.0-1_amd64.deb \
+    onnxruntime-linux-x64-gpu-cuda12-1.18.1.tgz

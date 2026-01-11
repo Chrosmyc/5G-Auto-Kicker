@@ -1,0 +1,16 @@
+---
+int32 aruco_bottom_left_x
+int32 aruco_bottom_left_y
+int32 aruco_top_right_x
+int32 aruco_top_right_y
+int32 aruco_width
+int32 aruco_height
+
+int32 field_bottom_left_x
+int32 field_bottom_left_y
+int32 field_width
+int32 field_height
+
+int32[] detected_marker_ids
+
+bool success

@@ -1,0 +1,467 @@
+<style>
+  @import url("https://fonts.googleapis.com/css?family=Roboto");
+
+  @font-face {
+    font-family: "Material Icons";
+    font-style: normal;
+    font-weight: 400;
+    src: url(https://example.com/MaterialIcons-Regular.eot);
+    src: local("Material Icons"), local("MaterialIcons-Regular"),
+      url(https://example.com/MaterialIcons-Regular.woff2) format("woff2"),
+      url(https://example.com/MaterialIcons-Regular.woff) format("woff"),
+      url(https://example.com/MaterialIcons-Regular.ttf) format("truetype");
+  }
+
+  .container {
+    width: 30%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+
+    --fhg-green-100: #179c7d;
+    --fhg-green-80: #45b097;
+    --fhg-green-60: #74c4b1;
+    --fhg-green-40: #a2d7cb;
+
+    --mute-gray: #a2a2a2;
+    --mute-gray-dark: #838383;
+
+    --main-color: var(--fhg-green-60);
+    --hover-color: var(--fhg-green-40);
+    --button-diameter: 43px;
+    --button-transition: all 0.4s ease;
+  }
+
+  #toggle {
+    appearance: none;
+  }
+
+  .button {
+    position: inherit;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    width: var(--button-diameter);
+    height: var(--button-diameter);
+    background: var(--main-color);
+    border-radius: 100%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    &:before {
+      opacity: 0;
+      position: absolute;
+      content: "";
+      width: 20px;
+      height: 2px;
+      background: #fff;
+      transform: rotate(-90deg);
+      transition: var(--button-transition);
+    }
+    &:after {
+      opacity: 0;
+      position: absolute;
+      content: "";
+      width: 20px;
+      height: 2px;
+      background: #fff;
+      transition: var(--button-transition);
+    }
+
+    &:hover {
+      scale: 1.1;
+      transition: var(--button-transition);
+    }
+
+    & > .material-icon {
+      color: white;
+      transition: var(--button-transition);
+    }
+  }
+
+  .nav {
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s ease-in-out;
+    background: #fff;
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 2px 3px 10px 0 rgba(81, 81, 81, 0.1);
+    border: 1px solid #e4e4e4;
+    padding: 10px;
+    position: inherit;
+    right: calc(var(--button-diameter) / 2);
+    bottom: calc(var(--button-diameter) / 2);
+    transform: translateY(10%);
+
+    ul {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      text-align: center;
+      margin: 20px 0;
+      color: var(--main-color);
+      text-decoration: none;
+      font-family: "Roboto", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 14px;
+
+      &:hover {
+        color: var(--hover-color);
+      }
+    }
+  }
+  .section {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    font-family: "Roboto", sans-serif;
+    box-sizing: border-box;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    padding: 8px;
+
+    &:not(:last-child) {
+      border-bottom: 1px var(--mute-gray) solid;
+    }
+
+    .section-header {
+      color: var(--mute-gray);
+      font-size: 0.8em;
+      margin-bottom: 8px;
+      margin-top: 4px;
+      margin-left: -16px;
+    }
+
+    button {
+      text-align: center;
+      margin: 4px 0;
+      color: var(--main-color);
+      border: none;
+      background-color: transparent;
+      width: auto;
+      align-self: self-start;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 14px;
+
+      &:hover {
+        color: var(--hover-color);
+        cursor: pointer;
+        scale: 1.05;
+        transition: var(--button-transition);
+      }
+
+      &::before {
+        opacity: 0;
+        content: "➡";
+        color: var(--mute-gray);
+      }
+      &.active {
+        color: var(--fhg-green-80);
+      }
+      &.active::before {
+        opacity: 1;
+        transition: all 0.4s ease-in-out;
+      }
+    }
+  }
+
+  #toggle:checked ~ .nav {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0%);
+  }
+
+  #toggle:checked ~ .button:before {
+    opacity: 1;
+    transform: rotate(225deg);
+  }
+
+  #toggle:checked ~ .button:after {
+    opacity: 1;
+    transform: rotate(135deg);
+  }
+
+  #toggle:checked ~ .button > .material-icon {
+    opacity: 0;
+    transform: rotate(135deg);
+  }
+
+  @media (max-width: 1400px) {
+    .container {
+      width: calc(100vw - var(--button-diameter) * 2);
+    }
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 4px 8px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    width: 50%;
+    text-align: center;
+    background-color: #f2f2f2;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    color: #333;
+  }
+
+  table {
+    border-spacing: 8px;
+    border-collapse: collapse;
+    th {
+      font-size: 1em;
+      padding: 1em 0em;
+      font-weight: bold;
+      text-align: start;
+      border-bottom: 1px var(--mute-gray) solid;
+    }
+    tr {
+      font-size: 1em;
+    }
+    td:not(:first-child) {
+      padding-left: 8px;
+    }
+  }
+
+  table#ros-table {
+    #team-select-row {
+      td {
+        padding-bottom: 1em;
+      }
+      :last-child {
+        width: 100%;
+      }
+    }
+
+    &:first-child {
+      padding-bottom: 3px;
+    }
+
+    div {
+      margin: 8px;
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: 0px;
+
+      > :first-child {
+        grid-row: 1;
+        font-size: 0.8em;
+        color: var(--mute-gray-dark);
+      }
+      :last-child {
+        width: 100%;
+      }
+    }
+  }
+
+  input[type="radio"] {
+    opacity: 0;
+    position: absolute;
+
+    & + label {
+      /* display: inline-block; */
+      padding-left: 25px;
+      position: relative;
+      cursor: pointer;
+    }
+    & + label:before {
+      content: "";
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      position: absolute;
+      left: 0;
+      top: 2px;
+      box-shadow: inset 0 0 0 4px white;
+    }
+    &:checked + label:before {
+      border: 2px solid var(--main-color);
+      background-color: var(--main-color);
+      animation: appear 0.4s;
+    }
+  }
+
+  @keyframes appear {
+    0% {
+      transform: scale(0);
+    }
+    45% {
+      transform: scale(1.1);
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    55% {
+      transform: scale(1.1);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+</style>
+
+<div class="container" id="settings-container">
+  <input type="checkbox" id="toggle" checked />
+  <label class="button" id="settings-button" for="toggle">
+    <svg
+      class="material-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      height="24px"
+      viewBox="0 0 24 24"
+      width="24px"
+      fill="#FFFFFF"
+    >
+      <path d="M0 0h24v24H0V0z" fill="none" />
+      <path
+        d="M14.06 9.02l.92.92L5.92 19H5v-.92l9.06-9.06M17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29zm-3.6 3.19L3 17.25V21h3.75L17.81 9.94l-3.75-3.75z"
+      />
+    </svg>
+  </label>
+  <nav class="nav" id="class" id="settings-menu">
+    <ul>
+      <div class="section" id="camera-section">
+        <span class="section-header">Camera Position:</span>
+        <button id="button-camera-jump-top">Top</button>
+        <button id="button-camera-jump-isometric">Isometric</button>
+      </div>
+      <div class="section">
+        <span class="section-header">Mouse Controls:</span>
+        <ul>
+          <table>
+            <tr>
+              <td><kbd title="Left Mouse Button">Left Click</kbd></td>
+              <td><span>Rotate</span></td>
+            </tr>
+            <tr>
+              <td><kbd title="Right Mouse Button">Right Click</kbd></td>
+              <td><span>Move</span></td>
+            </tr>
+            <tr>
+              <td><kbd title="Mousewheel Scroll">Scroll</kbd></td>
+              <td><span>Zoom in or out</span></td>
+            </tr>
+          </table>
+        </ul>
+      </div>
+      <div class="section">
+        <span class="section-header">ROS Mapping:</span>
+        <table id="ros-table">
+          <tr id="team-select-row">
+            <td>
+              <label for="team">Team</label>
+            </td>
+            <td>
+              <form id="team-radio-form">
+                <input
+                  checked
+                  type="radio"
+                  name="team-radio"
+                  id="radio-red"
+                  value="Rot"
+                />
+                <label for="radio-red">Red</label>
+                <input
+                  type="radio"
+                  name="team-radio"
+                  id="radio-blue"
+                  value="Blau"
+                />
+                <label for="radio-blue">Blue</label>
+              </form>
+            </td>
+          </tr>
+
+          <tr>
+            <td><label for="goalkeeper-col">Goalkeeper</label></td>
+            <td name="goalkeeper-col">
+              <div>
+                <label for="goalkeeper-rot">Rotation</label>
+                <select name="goalkeeper-rot" id="goalkeeper-rot-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+              <div>
+                <label for="goalkeeper-lat">Translation</label>
+                <select name="goalkeeper-lat" id="goalkeeper-lat-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td><label for="defense-col">Defense</label></td>
+            <td name="goalkeeper-col">
+              <div>
+                <label for="defense-rot">Rotation</label>
+                <select name="defense-rot" id="defense-rot-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+              <div>
+                <label for="defense-lat">Translation</label>
+                <select name="defense-lat" id="defense-lat-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td><label for="midfield-col">Midfield</label></td>
+            <td name="goalkeeper-col">
+              <div>
+                <label for="midfield-rot">Rotation</label>
+                <select name="midfield-rot" id="midfield-rot-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+              <div>
+                <label for="midfield-lat">Translation</label>
+                <select name="midfield-lat" id="midfield-lat-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td><label for="attack-col">Attack</label></td>
+            <td name="goalkeeper-col">
+              <div>
+                <label for="attack-rot">Rotation</label>
+                <select name="attack-rot" id="attack-rot-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+              <div>
+                <label for="attack-lat">Translation</label>
+                <select name="attack-lat" id="attack-lat-select">
+                  <!-- Automatic options based on available nodes -->
+                </select>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </ul>
+  </nav>
+</div>

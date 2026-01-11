@@ -1,0 +1,9 @@
+# Use bash instead of sh, because it simplifies a few things with ROS2
+SHELL ["/bin/bash", "-c"]
+
+RUN apt install -y x11-apps libcanberra-gtk-module libcanberra-gtk3-module
+
+# Now we start working inside the ros workspace directory
+WORKDIR /ros_ws
+RUN rosdep install -y --from-path src --ignore-src
+RUN source /opt/ros/$ROS_DISTRO/setup.bash && colcon build #Remember to source ROS2 for the build environment to work

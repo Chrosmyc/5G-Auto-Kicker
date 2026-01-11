@@ -1,0 +1,48 @@
+{
+  "name": "kicker_viewer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev:frontend": "vite",
+    "dev:backend": "node demo/backend.js",
+    "build": "webpack --config webpack.config.js",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/bootstrap": "^5.2.10",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.11.30",
+    "@types/roslib": "^1.3.4",
+    "@types/three": "^0.160.0",
+    "copy-webpack-plugin": "^12.0.2",
+    "cors": "^2.8.5",
+    "css-loader": "^6.10.0",
+    "express": "^4.18.2",
+    "html-loader": "^5.0.0",
+    "mini-css-extract-plugin": "^2.8.1",
+    "raw-loader": "^4.0.2",
+    "sass": "^1.71.1",
+    "style-loader": "^3.3.4",
+    "ts-loader": "^9.5.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vite": "^5.0.8",
+    "webpack": "^5.90.3",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.0.2"
+  },
+  "dependencies": {
+    "@carbon/icons": "^11.36.0",
+    "@carbon/web-components": "^2.4.0",
+    "carbon-components": "^10.58.12",
+    "carbon-web-components": "^1.21.0",
+    "lit-element": "^4.0.4",
+    "lit-html": "^3.1.2",
+    "material-icons": "^1.13.12",
+    "roslib": "^1.4.1",
+    "three": "^0.161.0",
+    "urdf-loader": "^0.12.1"
+  }
+}

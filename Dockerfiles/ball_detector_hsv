@@ -1,0 +1,34 @@
+# syntax = edrevo/dockerfile-plus
+
+from andgl/ros2_cuda_onnx:iron_cuda12.6
+
+# Create a ros2 colcon workspace and copy files into the directory
+RUN mkdir -p /ros_ws/src
+ADD /src /ros_ws/src
+
+INCLUDE+ ./Dockerfiles/ads_lib.common
+INCLUDE+ ./Dockerfiles/vimbax_2023.common
+INCLUDE+ ./Dockerfiles/ball_detector.common
+
+WORKDIR /ros_ws/src/non_ros_dependencies/box2d
+RUN ./build.sh
+
+ADD entrypoint_script.sh /ros_ws/entrypoint_script.sh
+RUN chmod +x /ros_ws/entrypoint_script.sh
+
+WORKDIR /ros_ws
+RUN echo "source /opt/ros/iron/setup.bash" >> /root/.bashrc 
+RUN echo "source /ros_ws/entrypoint_script.sh" >> /root/.bashrc 
+
+ADD /launch /ros_ws/launch
+ADD sps.sh /ros_ws/sps.sh
+RUN chmod +x /ros_ws/sps.sh
+
+ADD VimbaX_2024-1 /ros_ws/VimbaX_2024-1
+WORKDIR /ros_ws/VimbaX_2024-1/cti
+RUN ./Install_GenTL_Path.sh
+
+WORKDIR /ros_ws
+
+ENTRYPOINT ["/ros_ws/sps.sh"]
+CMD ["bash"]

@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.6">
+  <POU Name="MAIN" Id="{62971a88-a576-486e-8f36-1264bc7a1779}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	{attribute 'OPC.UA.DA' := '1'}
+	axis1 : AXIS_REF;
+	axis2 : AXIS_REF;
+	axis3 : AXIS_REF;
+	axis4 : AXIS_REF;	
+	{attribute 'OPC.UA.DA' := '1'}
+	fbPower : MC_Power;
+	{attribute 'OPC.UA.DA' := '1'}
+	fbStop : MC_Stop;	
+	{attribute 'OPC.UA.DA' := '1'}
+	fbMoveRelative : MC_MoveRelative;
+	{attribute 'OPC.UA.DA' := '1'}
+	fbMoveAbsolute : MC_MoveAbsolute;
+	{attribute 'OPC.UA.DA' := '1'}
+	fbReset : MC_Reset;
+	{attribute 'OPC.UA.DA' := '1'}
+	enableAxis : BOOL := FALSE;
+	{attribute 'OPC.UA.DA' := '1'}
+	executeStop : BOOL;
+	{attribute 'OPC.UA.DA' := '1'}
+	executeReset : BOOL;
+	{attribute 'OPC.UA.DA' := '1'}
+	executeMove : BOOL := FALSE;
+	{attribute 'OPC.UA.DA' := '1'}
+	override : LREAL := 100;
+	{attribute 'OPC.UA.DA' := '1'}
+	position : LREAL := 30000; 
+	{attribute 'OPC.UA.DA' := '1'}
+	velocity : LREAL := 537;
+	{attribute 'OPC.UA.DA' := '1'}
+	nCounter : INT := 0;
+	
+	n : int;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+fbPower(
+        Axis            := axis4,
+        Enable          := enableAxis,
+        Enable_Positive := enableAxis,
+        Enable_Negative := enableAxis,
+        Override        := override,
+        BufferMode      := ,
+        Options         := ,
+        Status          => ,
+        Busy            => ,
+        Active          => ,
+        Error           => ,
+        ErrorID         =>);
+
+
+fbStop(
+        Axis            := axis4,
+        Execute         := executeStop, // The command is executed with a positive edge.
+        Deceleration    := , // If the value is ≤ 0, the deceleration 
+                             // parameterized with the last Move command is used.
+        Jerk            := , // If the value is ≤ 0, the jerk parameterized 
+                             // with the last Move command is used.
+        Options         := ,
+        Done            => ,
+        Busy            => ,
+        Active          => ,
+        CommandAborted  => ,
+        Error           => ,
+        ErrorID         => );
+
+fbReset(
+        Axis            := axis4,
+        Execute         := executeReset, // The command is executed with a positive edge.
+        Done            => ,
+        Busy            => ,
+        Error           => ,
+        ErrorID         => );
+
+fbMoveAbsolute(
+        Axis            := axis4, 
+        Execute         := executeMove, // The command is executed with a positive edge.
+        Position        := position,
+        Velocity        := velocity, 
+        Acceleration    := , // If the value is 0, the standard acceleration from
+                             // the axis configuration in the System Manager is used.
+        Deceleration    := , // If the value is 0, the standard deceleration from 
+                             // the axis configuration in the System Manager is used.
+        Jerk            := , // If the value is 0, the standard jerk from the axis 
+                             // configuration in the System Manager is applied.
+        BufferMode      := MC_BufferMode.MC_Buffered,
+        Options         := ,
+        Done            => ,
+        Busy            => ,
+        Active          => ,
+        CommandAborted  => ,
+        Error           => ,
+        ErrorId         => );
+(*		
+enableAxis := TRUE;
+FOR nCounter := 1 TO 5 BY 1 DO
+	position := 30000;
+	executeMove := TRUE;
+	IF axis4.Status.NotMoving THEN
+		executeMove := FALSE;
+		position := 1000;
+	END_IF
+	
+END_FOR
+enableAxis := FALSE;*)]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="62" Count="0" />
+      <LineId Id="6" Count="55" />
+      <LineId Id="2" Count="0" />
+      <LineId Id="65" Count="0" />
+      <LineId Id="68" Count="0" />
+      <LineId Id="64" Count="0" />
+      <LineId Id="69" Count="0" />
+      <LineId Id="73" Count="0" />
+      <LineId Id="78" Count="0" />
+      <LineId Id="80" Count="2" />
+      <LineId Id="74" Count="0" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="83" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,7 @@
+WORKDIR /root/
+
+RUN wget https://downloads.alliedvision.com/VimbaX/VimbaX_Setup-2023-4-Linux64.tar.gz
+RUN tar -xf VimbaX_Setup-2023-4-Linux64.tar.gz -C /opt/
+RUN /opt/VimbaX_2023-4/cti/VimbaGigETL_Install.sh
+
+WORKDIR /

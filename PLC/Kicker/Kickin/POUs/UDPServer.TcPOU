@@ -1,0 +1,294 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.8">
+  <POU Name="UDPServer" Id="{b1b5d84b-e1c9-460e-bc55-0886f874463b}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'c++_compatible'}
+FUNCTION_BLOCK UDPServer IMPLEMENTS ITcIoUdpProtocol, ITcIoUdpProtocolRecv
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+	command : DINT;	
+
+	keeperTarget : DINT;
+	defenseTarget : DINT;
+	
+	currentKeeperPos : REAL;
+	currentDefensePos : REAL;
+	
+	keeperSpeedTarget : REAL;
+	defenseSpeedTarget : REAL;
+	keeperAccelTarget : REAL;
+	defenseAccelTarget : REAL;
+	keeperEndSpeed : REAL;
+	defenseEndSpeed : REAL;
+END_VAR
+VAR
+	{attribute 'TcInitSymbol'}
+    oid:              OTCID; 
+    ipUdp:            ITcIoUdpProtocol;
+    nUdpPort:         UINT := 10000;
+    nReceivedPakets:  UINT;
+    hrInit :          HRESULT;
+    hrSend :          HRESULT;
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[command := 99999;
+keeperTarget := 0;
+defenseTarget := 0;
+currentKeeperPos := 0;
+currentDefensePos := 0;
+
+IF ipUdp <> 0 THEN
+    ipUdp.CheckReceived();
+END_IF]]></ST>
+    </Implementation>
+    <Method Name="CheckReceived" Id="{6ce983a2-01d9-4619-b90e-80dfbf7d3485}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD CheckReceived : Global.HRESULT
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_exit" Id="{5c96c954-cb1b-4c4b-9c38-cb15577b5e18}">
+      <Declaration><![CDATA[//FB_Exit must be implemented explicitly. If there is an implementation, then the
+//method is called before the controller removes the code of the function block instance
+//(implicit call). The return value is not evaluated.
+METHOD FB_Exit: BOOL
+VAR_INPUT
+    bInCopyCode: BOOL;  // TRUE: the exit method is called in order to leave the instance which will be copied afterwards (online change).  
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (NOT bInCopyCode AND ipUdp <> 0) THEN //Shutdown
+     ipUdp.UnregisterReceiver(nUdpPort);
+    FW_SafeRelease(ADR(ipUdp));
+     FB_exit := TRUE;
+ELSE
+     FB_exit := FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{f6f60360-a38d-4d39-90ad-365c385a073b}">
+      <Declaration><![CDATA[//FB_Init is always available implicitly and it is used primarily for initialization.
+//The return value is not evaluated. For a specific influence, you can also declare the
+//methods explicitly and provide additional code there with the standard initialization
+//code. You can evaluate the return value.
+METHOD FB_Init: BOOL
+VAR_INPUT
+    bInitRetains: BOOL; // TRUE: the retain variables are initialized (reset warm / reset cold)
+    bInCopyCode: BOOL;  // TRUE: the instance will be copied to the copy code afterward (online change)   
+END_VAR
+
+VAR
+    ipSrv: ITComObjectServer;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bInCopyCode THEN // no online change
+    IF ipUdp = 0 AND oid <> 0 THEN
+     hrInit := FW_ObjMgr_GetObjectInstance(oid:=oid, iid:=TC_GLOBAL_IID_LIST.IID_ITcIoUdpProtocol, pipUnk:=ADR(ipUdp) );
+        IF SUCCEEDED(hrInit) THEN 
+            IF SUCCEEDED(ipUdp.RegisterReceiver(nUdpPort, THIS^)) THEN //open port
+                FB_init := TRUE;
+            ELSE 
+                FB_init := FALSE; 
+                FW_SafeRelease(ADR(ipUdp));
+            END_IF
+        END_IF
+    ELSIF oid = 0 THEN 
+        FB_init := FALSE; 
+        hrInit := ERR_INVALID_PARAM;                 
+    END_IF
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_reinit" Id="{c69f1abe-c07a-464c-8fb0-48bf9a48943d}">
+      <Declaration><![CDATA[METHOD FB_Reinit: BOOL
+VAR_INPUT   
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF (ipUdp <> 0) THEN 
+ipUdp.RegisterReceiver(nUdpPort, THIS^);
+FB_reinit := TRUE; 
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReceiveData" Id="{d00b8333-165e-4567-8743-cdb550c271d7}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD ReceiveData : Global.HRESULT
+VAR_INPUT
+	ipAddr	: UDINT;
+	udpDestPort	: UINT;
+	udpSrcPort	: UINT;
+	nData	: UDINT;
+	pData	: PVOID;
+	pVlan	: POINTER TO Global.ETYPE_VLAN_HEADER := 0;
+END_VAR
+
+VAR
+	lastReceivedIP: INT;
+	ipadrIPStack: UDINT;
+	
+	pInt : POINTER TO DINT;
+	pReal: POINTER TO REAL;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[nReceivedPakets := nReceivedPakets+1;
+
+IF nData >= 4 THEN
+	pInt := pData;
+	
+	command	 := pInt^;
+	CASE command OF
+		0:  pInt := pInt+4;
+			keeperTarget := pInt^;
+			pInt := pInt+4;
+			defenseTarget := pInt^;
+		1:  pReal := pInt+4;
+			currentKeeperPos := pReal^;
+			pReal := pReal+4;
+			currentDefensePos := pReal^;
+		// 2: Enable Axis no further data
+		// 3: Reset Axis no further data
+		4: 	pInt := pInt+4;
+			pInt := pInt+4;
+			keeperTarget := pInt^;
+			pInt := pInt+4;
+			defenseTarget := pInt^;
+			pReal := pInt+4;
+			keeperSpeedTarget := pReal^;
+			pReal := pReal+4;
+			defenseSpeedTarget := pReal^;
+			pReal := pReal+4;
+			keeperAccelTarget := pReal^;
+			pReal := pReal+4;
+			defenseAccelTarget := pReal^;
+			pReal := pReal+4;
+			keeperEndSpeed := pReal^;
+			pReal := pReal+4;
+			defenseEndSpeed := pReal^;
+	END_CASE  
+END_IF
+
+IF ipUdp <> 0 THEN
+	ipUdp.SendData(ipAddr, udpSrcPort, udpDestPort, nData, pData, TRUE, 0); // send data back
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RegisterReceiver" Id="{abb494b8-39c8-4857-bd4c-02f863f8f200}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD RegisterReceiver : Global.HRESULT
+VAR_INPUT
+	udpPort	: UINT;
+	ipRecv	: Global.ITcIoUdpProtocolRecv;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SendData" Id="{a4a57b1f-26b9-4c9b-b8b5-0b73cfac6027}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD SendData : Global.HRESULT
+VAR_INPUT
+	ipDestAddr	: UDINT;
+	udpDestPort	: UINT;
+	udpSrcPort	: UINT;
+	nData	: UDINT;
+	pData	: Global.PVOID;
+	bCalcUdpCheckSum	: BOOL := 0;
+	pVlan	: POINTER TO Global.ETYPE_VLAN_HEADER := 0;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TcAddRef" Id="{1682e79b-947a-43a8-9860-3c4167ab2f0d}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD TcAddRef : UDINT
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TcQueryInterface" Id="{3047614f-f325-4fc7-8644-13e6094df339}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD TcQueryInterface : Global.HRESULT
+VAR_INPUT
+	iid	: REFERENCE TO Global.IID;
+	pipItf	: POINTER TO Global.PVOID;
+END_VAR
+VAR
+   ipUdpRecv : ITcIoUdpProtocolRecv;
+   ipUnknown : ITcUnknown;   
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF GuidsEqual(ADR(iid), ADR(TC_GLOBAL_IID_LIST.IID_ITcIoUdpProtocolRecv)) THEN
+    ipUdpRecv := THIS^; // cast to interface pointer
+    pipItf^ := ITCUNKNOWN_TO_PVOID(ipUdpRecv);
+    TcAddRef();
+    TcQueryInterface := S_OK;
+ELSIF GuidsEqual(ADR(iid), ADR(TC_GLOBAL_IID_LIST.IID_ITcUnknown)) THEN
+    ipUnknown := THIS^; // cast to interface pointer
+    pipItf^ := ITCUNKNOWN_TO_PVOID(ipUnknown);
+    TcAddRef();
+    TcQueryInterface := S_OK;
+ELSE
+    TcQueryInterface := E_HRESULTAdsErr.NOINTERFACE ; //Call super if this fb extends some other
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="TcRelease" Id="{19c6d262-de43-456e-a295-d90428451a37}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD TcRelease : UDINT
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UnregisterReceiver" Id="{c99bdf45-e603-42d5-b6c3-5f9d85faaed3}">
+      <Declaration><![CDATA[{attribute 'TcTypeSystem'}
+{attribute 'c++_compatible'}
+{attribute 'minimal_input_size' := '4'}
+{attribute 'pack_mode' := '4'}
+{warning 'Add method implementation '}
+METHOD UnregisterReceiver : Global.HRESULT
+VAR_INPUT
+	udpPort	: UINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

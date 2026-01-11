@@ -1,0 +1,141 @@
+2025/07/16 18:05:04.488985 cmd_run.go:1276: WARNING: cannot create user data directory: failed to verify SELinux context of /home/nvidia/snap: exec: "matchpathcon": executable file not found in $PATH
+Gtk-Message: 18:05:04.647: Not loading module "atk-bridge": The functionality is provided by GTK natively. Please try to not load it.
+[45048, Main Thread] WARNING: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.: 'glib warning', file /build/firefox/parts/firefox/build/toolkit/xre/nsSigHandlers.cpp:201
+
+(firefox_firefox:45048): Gtk-WARNING **: 18:05:04.745: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.
+Gtk-Message: 18:05:04.745: Failed to load module "canberra-gtk-module"
+[45048, Main Thread] WARNING: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.: 'glib warning', file /build/firefox/parts/firefox/build/toolkit/xre/nsSigHandlers.cpp:201
+
+(firefox_firefox:45048): Gtk-WARNING **: 18:05:04.747: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.
+Gtk-Message: 18:05:04.747: Failed to load module "canberra-gtk-module"
+[INFO] [launch]: All log files can be found below /home/nvidia/.ros/log/2025-07-16-18-05-04-844437-nvidia-desktop-45046
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rosbridge_websocket-1]: process started with pid [45216]
+[INFO] [rosapi_node-2]: process started with pid [45219]
+[INFO] [1752681906.010086428] [web_node]: WebNode mit HTML-Frontend gestartet
+INFO:     Started server process [45191]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[rosbridge_websocket-1] [INFO] [1752681906.121719915] [rosbridge_websocket]: Rosbridge WebSocket server started on port 9090
+INFO:     127.0.0.1:41356 - "GET / HTTP/1.1" 200 OK
+[rosbridge_websocket-1] [INFO] [1752681915.750768844] [rosbridge_websocket]: Calling services in existing thread
+[rosbridge_websocket-1] [INFO] [1752681915.752591058] [rosbridge_websocket]: Sending action goals in existing thread
+[rosbridge_websocket-1] [INFO] [1752681915.756184030] [rosbridge_websocket]: Client connected. 1 clients total.
+INFO:     127.0.0.1:41364 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[INFO] [1752681915.822196540] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681915.824966725] [web_node]: System ist nicht aktiv.
+[INFO] [1752681918.855964743] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681918.859886516] [web_node]: System ist nicht aktiv.
+[INFO] [1752681921.897490350] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681921.902625503] [web_node]: System ist nicht aktiv.
+[INFO] [1752681924.897103877] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681924.900299792] [web_node]: System ist nicht aktiv.
+[INFO] [1752681928.049075463] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681928.054144537] [web_node]: System ist nicht aktiv.
+[INFO] [1752681931.051684712] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681931.054813523] [web_node]: System ist nicht aktiv.
+[INFO] [1752681934.050295609] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681934.054828585] [web_node]: System ist nicht aktiv.
+[INFO] [1752681937.052013330] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681937.055255325] [web_node]: System ist nicht aktiv.
+[INFO] [1752681940.054049865] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681940.058677657] [web_node]: System ist nicht aktiv.
+[INFO] [1752681943.052822609] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681943.056438014] [web_node]: System ist nicht aktiv.
+[ERROR] [rosbridge_websocket-1]: process has died [pid 45216, exit code -9, cmd '/opt/ros/iron/lib/rosbridge_server/rosbridge_websocket --ros-args -r __node:=rosbridge_websocket --params-file /tmp/launch_params_2azyir8m --params-file /tmp/launch_params_qq5p92tc --params-file /tmp/launch_params_tgqvgl39 --params-file /tmp/launch_params_u0ehumws --params-file /tmp/launch_params_ak3ke1iy --params-file /tmp/launch_params_jkdpitc9 --params-file /tmp/launch_params_rxob9mbo --params-file /tmp/launch_params_zrqvwnh8 --params-file /tmp/launch_params_01y19z_x --params-file /tmp/launch_params_4oojf8i5 --params-file /tmp/launch_params_y251daj_ --params-file /tmp/launch_params_h8le5rs2 --params-file /tmp/launch_params_3vukufwh --params-file /tmp/launch_params_90tieqh1'].
+[ros2run]: Killed
+[INFO] [launch]: All log files can be found below /home/nvidia/.ros/log/2025-07-16-18-05-47-153111-nvidia-desktop-45409
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rosbridge_websocket-1]: process started with pid [45413]
+[INFO] [rosapi_node-2]: process started with pid [45415]
+[rosbridge_websocket-1] [INFO] [1752681948.168070333] [rosbridge_websocket]: Rosbridge WebSocket server started on port 9090
+[INFO] [1752681950.198838862] [web_node]: WebNode mit HTML-Frontend gestartet
+INFO:     Started server process [45467]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2025/07/16 18:05:50.855270 cmd_run.go:1276: WARNING: cannot create user data directory: failed to verify SELinux context of /home/nvidia/snap: exec: "matchpathcon": executable file not found in $PATH
+Gtk-Message: 18:05:51.055: Not loading module "atk-bridge": The functionality is provided by GTK natively. Please try to not load it.
+[45492, Main Thread] WARNING: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.: 'glib warning', file /build/firefox/parts/firefox/build/toolkit/xre/nsSigHandlers.cpp:201
+
+(firefox_firefox:45492): Gtk-WARNING **: 18:05:51.175: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.
+Gtk-Message: 18:05:51.175: Failed to load module "canberra-gtk-module"
+[45492, Main Thread] WARNING: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.: 'glib warning', file /build/firefox/parts/firefox/build/toolkit/xre/nsSigHandlers.cpp:201
+
+(firefox_firefox:45492): Gtk-WARNING **: 18:05:51.178: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.
+Gtk-Message: 18:05:51.178: Failed to load module "canberra-gtk-module"
+INFO:     127.0.0.1:41644 - "GET / HTTP/1.1" 200 OK
+[rosbridge_websocket-1] [INFO] [1752681951.391185774] [rosbridge_websocket]: Calling services in existing thread
+[rosbridge_websocket-1] [INFO] [1752681951.392075793] [rosbridge_websocket]: Sending action goals in existing thread
+[rosbridge_websocket-1] [INFO] [1752681951.393615543] [rosbridge_websocket]: Client connected. 1 clients total.
+INFO:     127.0.0.1:41644 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[INFO] [1752681954.446024930] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681954.449788528] [web_node]: System ist nicht aktiv.
+[INFO] [1752681957.436726442] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681957.439701973] [web_node]: System ist nicht aktiv.
+[INFO] [1752681960.437549137] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681960.442769220] [web_node]: System ist nicht aktiv.
+[rosbridge_websocket-1] [INFO] [1752681961.901329795] [rosbridge_websocket]: Client disconnected. 0 clients total.
+[ros2run]: Killed
+[ERROR] [rosbridge_websocket-1]: process has died [pid 45413, exit code -9, cmd '/opt/ros/iron/lib/rosbridge_server/rosbridge_websocket --ros-args -r __node:=rosbridge_websocket --params-file /tmp/launch_params_1z6fufzo --params-file /tmp/launch_params_dxj7et58 --params-file /tmp/launch_params_azjpvlr1 --params-file /tmp/launch_params_goeuxaja --params-file /tmp/launch_params_vl9qry21 --params-file /tmp/launch_params_5wxk9j_9 --params-file /tmp/launch_params_mm0a6zw0 --params-file /tmp/launch_params_u0ntj8jh --params-file /tmp/launch_params_hpbqxmr5 --params-file /tmp/launch_params_pg6om5da --params-file /tmp/launch_params_33zh8poe --params-file /tmp/launch_params_pc3rlex7 --params-file /tmp/launch_params_zjvhsa2n --params-file /tmp/launch_params_rdnjlyn6'].
+[INFO] [launch]: All log files can be found below /home/nvidia/.ros/log/2025-07-16-18-06-17-749208-nvidia-desktop-45815
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rosbridge_websocket-1]: process started with pid [45819]
+[INFO] [rosapi_node-2]: process started with pid [45821]
+[rosbridge_websocket-1] [INFO] [1752681978.812744200] [rosbridge_websocket]: Rosbridge WebSocket server started on port 9090
+[INFO] [1752681980.709345164] [web_node]: WebNode mit HTML-Frontend gestartet
+INFO:     Started server process [45873]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2025/07/16 18:06:21.443298 cmd_run.go:1276: WARNING: cannot create user data directory: failed to verify SELinux context of /home/nvidia/snap: exec: "matchpathcon": executable file not found in $PATH
+Gtk-Message: 18:06:21.637: Not loading module "atk-bridge": The functionality is provided by GTK natively. Please try to not load it.
+[45898, Main Thread] WARNING: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.: 'glib warning', file /build/firefox/parts/firefox/build/toolkit/xre/nsSigHandlers.cpp:201
+
+(firefox_firefox:45898): Gtk-WARNING **: 18:06:21.763: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.
+Gtk-Message: 18:06:21.763: Failed to load module "canberra-gtk-module"
+[45898, Main Thread] WARNING: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.: 'glib warning', file /build/firefox/parts/firefox/build/toolkit/xre/nsSigHandlers.cpp:201
+
+(firefox_firefox:45898): Gtk-WARNING **: 18:06:21.765: GTK+ module /snap/firefox/6098/gnome-platform/usr/lib/gtk-2.0/modules/libcanberra-gtk-module.so cannot be loaded.
+GTK+ 2.x symbols detected. Using GTK+ 2.x and GTK+ 3 in the same process is not supported.
+Gtk-Message: 18:06:21.766: Failed to load module "canberra-gtk-module"
+INFO:     127.0.0.1:46716 - "GET / HTTP/1.1" 200 OK
+[rosbridge_websocket-1] [INFO] [1752681981.961423350] [rosbridge_websocket]: Calling services in existing thread
+[rosbridge_websocket-1] [INFO] [1752681981.962639355] [rosbridge_websocket]: Sending action goals in existing thread
+[rosbridge_websocket-1] [INFO] [1752681981.964762563] [rosbridge_websocket]: Client connected. 1 clients total.
+[INFO] [1752681985.019147015] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681985.021978258] [web_node]: System ist nicht aktiv.
+[INFO] [1752681988.267465837] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681988.270030071] [web_node]: System ist nicht aktiv.
+[INFO] [1752681991.259352503] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681991.263131173] [web_node]: System ist nicht aktiv.
+[INFO] [1752681994.260749500] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681994.264638763] [web_node]: System ist nicht aktiv.
+[INFO] [1752681997.274230054] [web_node]: Systemstatus wird abgefragt...
+[INFO] [1752681997.280093245] [web_node]: System ist nicht aktiv.
+[ros2run]: Killed
+[ERROR] [rosbridge_websocket-1]: process has died [pid 45819, exit code -9, cmd '/opt/ros/iron/lib/rosbridge_server/rosbridge_websocket --ros-args -r __node:=rosbridge_websocket --params-file /tmp/launch_params_ihea5h1c --params-file /tmp/launch_params_8gp_ydt0 --params-file /tmp/launch_params_6wte5rx3 --params-file /tmp/launch_params_e8vr14ue --params-file /tmp/launch_params_lsnekh2g --params-file /tmp/launch_params_zf8a798g --params-file /tmp/launch_params_gos8xyj1 --params-file /tmp/launch_params_17lysqql --params-file /tmp/launch_params_od6_ngxz --params-file /tmp/launch_params_ed5m7mqf --params-file /tmp/launch_params_0fwa6p_x --params-file /tmp/launch_params_c4iuv61h --params-file /tmp/launch_params_t0ym007b --params-file /tmp/launch_params_k5lkw7zm'].
+[INFO] [launch]: All log files can be found below /home/nvidia/.ros/log/2025-07-16-18-07-10-866561-nvidia-desktop-46491
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rosbridge_websocket-1]: process started with pid [46495]
+[INFO] [rosapi_node-2]: process started with pid [46497]
+[rosbridge_websocket-1] [INFO] [1752682031.965267651] [rosbridge_websocket]: Rosbridge WebSocket server started on port 9090
+[INFO] [1752682033.906573201] [web_node]: WebNode mit HTML-Frontend gestartet
+INFO:     Started server process [46549]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[ros2run]: Killed
+[ERROR] [rosbridge_websocket-1]: process has died [pid 46495, exit code -9, cmd '/opt/ros/iron/lib/rosbridge_server/rosbridge_websocket --ros-args -r __node:=rosbridge_websocket --params-file /tmp/launch_params_rxqle5e4 --params-file /tmp/launch_params_f8e0dvim --params-file /tmp/launch_params_6pqx6kiw --params-file /tmp/launch_params_uk_3z051 --params-file /tmp/launch_params_hshwr4ji --params-file /tmp/launch_params_6h85_4ry --params-file /tmp/launch_params_grmge0_4 --params-file /tmp/launch_params_27a0cldg --params-file /tmp/launch_params_76oxwp0_ --params-file /tmp/launch_params_bgo_it_x --params-file /tmp/launch_params_sls849m6 --params-file /tmp/launch_params_695upghs --params-file /tmp/launch_params_83rfjpog --params-file /tmp/launch_params_lb5i7nj1'].

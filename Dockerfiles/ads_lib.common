@@ -1,0 +1,11 @@
+# Install tools required for the ADS library
+RUN apt update
+RUN apt install -y git meson ninja-build 
+
+WORKDIR /ros_ws/src/non_ros_dependencies/ADS
+RUN meson setup build
+RUN ninja -C build
+WORKDIR /ros_ws/src/non_ros_dependencies/ADS/build
+RUN ninja install
+
+WORKDIR /

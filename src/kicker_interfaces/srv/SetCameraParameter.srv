@@ -1,0 +1,4 @@
+float64 camera_parameter
+---
+bool success
+string message

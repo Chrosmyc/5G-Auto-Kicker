@@ -1,0 +1,28 @@
+{
+    "image": "container-registry.gitlab.cc-asp.fraunhofer.de/ipt_300/azubi/5g_kicker/5g-auto-kicker",
+    "customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-vscode.cpptools",
+				"ms-python.python",
+				"ajshort.msg",
+				"twxs.cmake",
+				"redhat.vscode-xml",
+				"actboy168.tasks",
+				"brpaz.file-templates"
+			]
+		}		
+	},
+	"containerEnv": {
+        "DISPLAY": "${localEnv:DISPLAY}",
+    },
+	"mounts": [
+        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached"
+    ],
+	"runArgs": [
+		"--net", "host",
+		"-e", "DISPLAY=:0",
+		"-e", "XAUTHORITY=/tmp/.Xauthority",
+		"-v", "${localEnv:HOME}/.Xauthority:/tmp/.Xauthority"
+  	]
+}

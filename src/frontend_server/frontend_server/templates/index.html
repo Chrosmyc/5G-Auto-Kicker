@@ -1,0 +1,17 @@
+<div id="test"></div>
+<script src="static/modules/kicker_viewer/dist/main.bundle.js"></script>
+
+
+<script type="text/javascript">
+    const urdfPaths = { file: 'path/to/your/file.urdf', folder: 'path/to/urdf/root/folder'}
+    const rosbridgeServerUrl = 'ws://<ros-server-ip>:<ros-server-url>'
+
+    const viewer = new KickerViewer(urdfpaths, rosbridgeServerURL)
+
+    await viewer.setupKicker() // in here the urdf model is loaded
+
+    document.getElementById('test').appendChild(viewer.domElement) // append it to the dom
+
+    viewer.animate() // start the rendering process
+
+</script>

@@ -1,0 +1,12 @@
+[submodule "src/vimbax_ros2_driver"]
+	path = src/vimbax_ros2_driver
+	url = https://github.com/alliedvision/vimbax_ros2_driver
+[submodule "src/non_ros_dependencies/ADS"]
+	path = src/non_ros_dependencies/ADS
+	url = https://github.com/Beckhoff/ADS.git
+[submodule "src/web_video_server"]
+	path = src/web_video_server
+	url = https://github.com/RobotWebTools/web_video_server
+[submodule "src/non_ros_dependencies/box2d"]
+	path = src/non_ros_dependencies/box2d
+	url = https://github.com/erincatto/box2d

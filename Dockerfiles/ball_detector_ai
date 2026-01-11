@@ -1,0 +1,15 @@
+# syntax = edrevo/dockerfile-plus
+ARG BRANCH='main'
+
+FROM andgl/ros2_cuda_onnx:iron_cuda12.6
+
+WORKDIR /root/
+RUN mkdir -p ros_ws/src
+RUN git clone -b ${BRANCH} https://gitlab.cc-asp.fraunhofer.de/IPT_300/azubi/5G_Kicker/5G-Auto-Kicker
+
+INCLUDE+ ./Dockerfiles/ads_lib.common
+INCLUDE+ ./Dockerfiles/vimbax_2023.common
+
+# Create a ros2 colcon workspace and copy files into the directory
+#INCLUDE+ ./Dockerfiles/ball_detector.common
+

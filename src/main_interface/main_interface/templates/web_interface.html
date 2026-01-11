@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>5G-Auto-Kicker-Interface</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    input {
+      padding: 5px;
+      margin-right: 10px;
+    }
+    #cameraView, #loadingMessage{
+      display: none;
+    }
+    iframe {
+      border: none;
+    }
+    .status-active {
+      color: green;
+      font-weight: bold;
+    }
+    .status-inactive {
+      color: rgb(87, 0, 0);
+      font-weight: bold;
+    }
+  </style>
+
+  <script type="text/javascript" src="/static/EventEmitter.js"></script>
+  <script type="text/javascript" src="/static/roslibjs.js"></script>
+
+  <script type="text/javascript">
+    // Connecting to ROS
+    // -----------------
+
+    var ros = new ROSLIB.Ros({
+      url : 'ws://localhost:9090'
+    });
+
+    ros.on('connection', function() {
+      console.log('Connected to websocket server.');
+      // Two cases: 
+      // 1. First time startup. 
+      // 2. Already runing, checked by the following:
+      checkSystemStatus();
+
+      // Starting periodic polling every 3 sec
+      if (statusCheckInterval) clearInterval(statusCheckInterval);
+      statusCheckInterval = setInterval(checkSystemStatus, 3000); 
+    });
+
+    ros.on('error', function(error) {
+      console.log('Error connecting to websocket server: ', error);
+
+    });
+
+    ros.on('close', function() {
+      console.log('Connection to websocket server closed.');
+
+      isSystemCurrentlyRunning = false;
+      updateUIForSystemState(false);
+    });
+
+
+    //Defining variables to communicate with ROS2
+    var getSystemStatusClient = new ROSLIB.Service({
+        ros: ros,
+        name: '/get_system_status',
+        serviceType: 'kicker_interfaces/srv/CallWithoutParameters'
+    });
+
+    var launchKicker = new ROSLIB.Service({
+      ros : ros,
+      name : '/launch_kicker',
+      serviceType : 'kicker_interfaces/srv/CallWithoutParameters'
+    }); 
+
+    var stopKicker = new ROSLIB.Service({
+      ros : ros,
+      name : '/stop_kicker',
+      serviceType : 'kicker_interfaces/srv/CallWithoutParameters'
+    }); 
+    /*
+    //Currently not in use
+    const launchKickerActionClient = new ROSLIB.Action({
+      ros: ros,
+      name: '/launch_kicker_action',
+      actionType: 'kicker_interfaces/action/LaunchKicker'
+    });
+    */
+
+    var setCameraFloatValue = new ROSLIB.Service({
+      ros : ros,
+      name : '/vimbax_camera/features/float_set',
+      serviceType : 'vimbax_camera_msgs/srv/FeatureFloatSet'
+    }); 
+
+    var getCameraFloatValue = new ROSLIB.Service({
+      ros : ros,
+      name : '/vimbax_camera/features/float_get',
+      serviceType : 'vimbax_camera_msgs/srv/FeatureFloatGet'
+    }); 
+
+    var saveCameraSettings = new ROSLIB.Service({
+      ros : ros,
+      name : '/vimbax_camera/settings/save',
+      serviceType : 'vimbax_camera_msgs/srv/SettingsLoadSave'
+    }); 
+
+    camera_settings_path = "/home/nvidia/5G-Auto-Kicker/camera_config.xml"
+
+    var loadCameraSettings = new ROSLIB.Service({
+      ros : ros,
+      name : '/vimbax_camera/settings/load',
+      serviceType : 'vimbax_camera_msgs/srv/SettingsLoadSave'
+    }); 
+
+    var calibrateROIClient = new ROSLIB.Service({
+      ros : ros,
+      name : '/calibrate_roi',
+      serviceType : 'kicker_interfaces/srv/CalibrateROI'
+    });
+
+
+  // Currently not in use!
+   var setGainClient = new ROSLIB.Service({
+      ros : ros,
+      name : '/setCameraGain',
+      serviceType : 'kicker_interfaces/srv/SetCameraParameter'
+    }); 
+
+    var setExposureClient = new ROSLIB.Service({
+      ros : ros,
+      name : '/setCameraExposureTime',
+      serviceType : 'kicker_interfaces/srv/SetCameraParameter'
+    });
+
+
+
+    
+    // For testing only
+    var add_Two_Ints = new ROSLIB.Service({
+      ros : ros,
+      name : '/add_two_ints',
+      serviceType : 'example_interfaces/srv/AddTwoInts'
+    }); 
+
+  </script>
+
+</head>
+
+  <style>
+    .warning-container {
+      margin-top: 20px;
+      display: none;
+      background-color: #ffe6e6;
+      padding: 15px;
+      border: 2px solid red;
+      border-radius: 10px;
+    }
+
+    .warning-text {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: red;
+    }
+
+    .confirm-button {
+      font-size: 18px;
+      padding: 8px 16px;
+      background-color: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+
+    .progress-bar-background {
+      width: 100%;
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      height: 30px;
+    }
+
+    .progress-bar-foreground {
+      width: 0%; 
+      height: 100%;
+      background-color: #4CAF50; 
+      border-radius: 5px;
+      text-align: center;
+      line-height: 30px;
+      color: white;
+    }
+  </style>
+
+<body>
+
+  <h1>5G-Auto-Kicker</h1>
+  <p><strong>Status:</strong> <span id="status-text">Connecting...</span></p>
+
+  <!-- Initially displayed -->
+  <div id="launch-controls" class="input-group">
+    <button id="launchButton" onclick="showWarning()" style="font-size: 20px; padding: 10px 20px; margin-right: 30px;">Launch</button>
+  </div>
+
+  <!-- Initially invisible, everything in one single container-->
+  <div id="advanced-controls" style="display: none;">
+
+    <!-- Exposure part-->
+    <div class="input-group">
+      <label for="input1">Exposure:</label>
+      <input type="number" id="input1">
+      <button onclick="setExposure()">Confirm</button>
+    </div>
+  
+    <!-- Gain part-->
+    <div class="input-group">
+      <label for="input2">Gain:</label>
+      <input type="number" id="input2">
+      <button onclick="setGain()">Confirm</button>
+    </div>
+    
+    <!-- Every usable button-->
+    <div id="action-buttons" class="input-group">
+      <button onclick="callSaveCameraSettings()" style="font-size: 20px; padding: 7px 20px;">Save</button>
+      <button onclick="callLoadCameraSettings()" style="font-size: 20px; padding: 7px 20px;">Load</button>
+      <button onclick="calibrate()" style="font-size: 20px; padding: 7px 20px;">Calibrate</button>
+      <button onclick="callStopKicker()" style="font-size: 20px; padding: 7px 20px;">Stop</button>
+    </div>
+
+  </div>
+
+  <!-- Progress bar-->
+  <div id="loading-container" style="display: none;">
+    <div class="progress-bar-background">
+      <div id="progress-bar" class="progress-bar-foreground"></div>
+    </div>
+  </div>
+
+  <!-- Warning after clicking Launch-->
+  <div id="warning" class="warning-container">
+    <div class="warning-text">Please push the bars to the starting position (toward the motors) for calibration!</div>
+    <button class="confirm-button" onclick="confirmLaunch()">Confirm and launch</button>
+  </div>
+
+  <p id="output"></p>
+
+  <p id="loadingMessage">Starting camera stream...</p> 
+
+  <div id="stream-container" style="display: flex; gap: 10px;">
+    <iframe id="rawCameraView" width="640" height="500" style="display: none;"></iframe>
+    <iframe id="detectionCameraView" width="640" height="500" style="display: none;"></iframe>
+  </div>
+  
+  
+  
+  
+  <script>
+    //Camera display
+    var cameraCheckInterval; 
+    var cameraCheckFailures = 0; 
+    const MAX_CAMERA_FAILURES = 3;
+    
+    var progressBarInterval = null;
+
+    //Sync with current status
+    var isSystemCurrentlyRunning = null; // null meaning "unknown"
+    var statusCheckInterval = null;     // Keeps Id of pulling timer
+
+    var initialCheckDone = false;
+
+    /**
+    * Checks the current system status by calling the '/get_system_status' ROS service.
+    * Updates the UI if the system status has changed.
+    *
+    * @returns {void}
+    */
+    function checkSystemStatus() {
+        if (!initialCheckDone) {
+          document.getElementById("status-text").innerText = "Checking system status...";
+          initialCheckDone = true; 
+        }
+        var request = new ROSLIB.ServiceRequest({});
+
+        // Call the ROS service to get the latest system status.
+        getSystemStatusClient.callService(request, function(result) {
+            var newStatus = result.success;
+
+            // Only update the UI and log if the system status has actually changed.
+            if (newStatus !== isSystemCurrentlyRunning) {
+              console.log(`System status CHANGED from ${isSystemCurrentlyRunning} to ${newStatus}. Updating UI.`);
+              isSystemCurrentlyRunning = newStatus; // Saving current status
+              updateUIForSystemState(newStatus);
+            }
+        });
+    }
+
+
+    /**
+    * Updates the UI according to the current state of the system (running or not).
+    *
+    * @param {boolean} isRunning - Indicates whether the system is currently active.
+    * @returns {void}
+    */
+    function updateUIForSystemState(isRunning) {
+      // Get references to key UI elements.
+      const statusElement = document.getElementById("status-text");
+      const launchControls = document.getElementById("launch-controls");
+      const advancedControls = document.getElementById("advanced-controls");
+      const launchButton = document.getElementById("launchButton");
+      const loadingContainer = document.getElementById('loading-container');
+      const progressBar = document.getElementById('progress-bar');
+
+        if (isRunning) {
+            // System is active: update status, hide launch controls, show advanced controls.
+            statusElement.innerText = "Kicker is active.";
+            statusElement.classList.remove('status-inactive'); //remove is crucial!
+            statusElement.classList.add('status-active');     // Adding new class
+            
+            // Clear and reset the progress bar.
+            if (progressBarInterval) {
+                clearInterval(progressBarInterval);
+                progressBarInterval = null;
+            }
+            progressBar.style.width = '100%';
+            progressBar.innerText = '100.0%';
+            
+            // After a short delay, hide the loading container and show relevant controls.
+            setTimeout(function() {
+              loadingContainer.style.display = 'none'
+              launchControls.style.display = 'none';
+              advancedControls.style.display = 'block';
+
+              // Trying to load camera stream directly
+              document.getElementById('loadingMessage').style.display = 'block';
+              cameraCheckInterval = setInterval(checkCameraStream, 2000);
+              
+              // Loading currently used camera settings
+              getExposure();
+              getGain();
+            }, 100);
+
+        } else {
+            // System is not running: update status, show launch controls, hide advanced controls.
+            document.getElementById("status-text").innerText = "Kicker is not running. Please click 'Launch'";
+            statusElement.classList.remove('status-active');
+            statusElement.classList.add('status-inactive'); 
+            advancedControls.style.display = 'none';
+            
+            if (progressBarInterval) {
+                clearInterval(progressBarInterval);
+                progressBarInterval = null;
+            }
+            loadingContainer.style.display = 'none';
+
+            // Needed for edge cases: e.g. if launch terminal gets closed manually.
+            // Resetting buttons:
+            launchButton.disabled = false;
+            launchButton.innerText = "Launch";
+            launchControls.style.display = 'block'; 
+
+            document.getElementById('loadingMessage').style.display = 'none';
+            document.getElementById('rawCameraView').style.display = 'none';
+            document.getElementById('detectionCameraView').style.display = 'none';
+            
+            //Edge case: Launch has already been triggered in another tab but is still awaiting confirmation:
+            document.getElementById('warning').style.display = 'none';
+
+            // Deleting all "finished" messages
+            document.getElementById('output').innerText = ""; 
+
+            // STopping timer for camera check (if running)
+            if (cameraCheckInterval) {
+                clearInterval(cameraCheckInterval);
+                cameraCheckInterval = null; // Important: Resetting timer Id
+            }
+        }
+    }
+
+    /**
+    * Sets a float-type camera parameter such as ExposureTime or Gain using the corresponding ROS service.
+    *
+    * @param {string} val - The float value to set.
+    * @param {string} type - The name of the camera parameter (e.g., "Gain" or "ExposureTime").
+    * @returns {void}
+    */
+    function callCameraSetFloatService(val, type) {
+      if (val == "") {
+        document.getElementById("output").innerText = "Invalid value!";
+        return;
+      }
+      // Log the attempt to set the camera parameter.
+      console.log(`Trying to set ${type} to ${val}.`);
+
+      // Handle basic ROS2 request
+      request = new ROSLIB.ServiceRequest({"feature_name": type, "value" : parseFloat(val)});
+      setCameraFloatValue.callService(request, function(result) {
+
+        // Check for success based on the error code.
+        if (result.error.code == '0') {
+          document.getElementById("output").innerText = `Sucessfully set ${type} to ${val}`;
+          console.log(`Sucessfully set ${type} to ${val}`);
+        }
+        else {
+          // Update UI and log on error, including error code and text.
+          document.getElementById("output").innerText = `Error while setting ${type} to ${val}. \n Error code: ${result.error.code}, Error text: ${result.error.text}`;
+          console.log(`Error while setting ${type} to ${val}. \n Error code: ${result.error.code} \n Error text: ${result.error.text}`);
+        }
+      });
+    }
+
+     /**
+     * Gets a float-type camera parameter such as ExposureTime or Gain using the corresponding ROS service.
+     *
+     * @param {string} type - The name of the camera parameter (e.g., "Gain" or "ExposureTime").
+     * @param {function(number|null)} callback - A callback function that is called with the parameter value as a float, or `null` if an error occurred.
+     */
+    function callCameraGetFloatService(type, callback) {
+      console.log(`Trying to get value of ${type}.`);
+
+      // Handle basic ROS2 request
+      const request = new ROSLIB.ServiceRequest({"feature_name": type});
+      getCameraFloatValue.callService(request, function(result) {
+
+        // Check for success based on the error code.
+        if (result.error.code == '0') {
+          const value = parseFloat(result.value);
+          console.log(`Successfully got value ${value} of ${type}.`);
+          callback(value);
+        } else {
+          // Update UI and log on error, including error code and text.
+          console.error(`Error while getting ${type}: ${result.error.text}`);
+          document.getElementById("output").innerText = `Error while getting ${type}. Error text: ${result.error.text}`;
+          callback(null);
+        }
+      });
+    }
+
+    /**
+    * Retrieves the current exposure time from the camera and sets it in input field 'input1'.
+    *
+    * @returns {void}
+    */
+    function getExposure() {
+      callCameraGetFloatService("ExposureTime", function(exposure) {
+      if (exposure !== null) {
+        document.getElementById('input1').value = exposure;
+      }
+  });
+}
+    /**
+    * Reads the exposure value from the input field 'input1' and sends it to the camera.
+    * Then fetches and updates the current exposure value.
+    *
+    * @returns {void}
+    */
+    function setExposure() {
+      const exposure = document.getElementById('input1').value;
+      //callCameraService(setExposureClient, exposure);
+      callCameraSetFloatService(exposure, "ExposureTime");
+      getExposure();
+    }
+
+    /**
+    * Retrieves the current gain from the camera and sets it in input field 'input2'.
+    *
+    * @returns {void}
+    */
+    function getGain() {
+      callCameraGetFloatService("Gain", function(gain) {
+      if (gain !== null) {
+        document.getElementById('input2').value = gain;
+      }
+      });
+    }
+
+    /**
+    * Reads the gain value from the input field 'input2' and sends it to the camera.
+    * Then fetches and updates the current gain value.
+    *
+    * @returns {void}
+    */
+    function setGain() {
+      const gain = document.getElementById('input2').value;
+      callCameraSetFloatService(gain, "Gain");
+      getGain();
+    }
+
+    /**
+    * Sends a request to save the current camera settings to a predefined file path.
+    * Displays the result message in the UI.
+    *
+    * @returns {void}
+    */
+    function callSaveCameraSettings() {
+      // Inform the user that camera settings are being saved.
+      document.getElementById("output").innerText = "Saving current camera settings..."
+      console.log("Trying to save camera settings.")
+
+      //ROS2 handling
+      request = new ROSLIB.ServiceRequest({"filename" : camera_settings_path});
+      saveCameraSettings.callService(request, function(result) {
+        
+        // Check the result of the service call.
+        if (result.error.code == '0') {
+          console.log(`Sucessfully saved current camera settings.`);
+          document.getElementById("output").innerText = `Sucessfully saved current camera settings.`;
+        }
+        else {
+          document.getElementById("output").innerText = `Error while saving camera settings. \n Error code: ${result.error.code}, Error text: ${result.error.text}`;
+          console.log(`Error while saving camera settings. \n Error code: ${result.error.code} \n Error text: ${result.error.text}`);
+        }
+      });
+    }
+    
+    /**
+    * Loads previously saved camera settings from a predefined file path.
+    * Updates the exposure and gain values accordingly and displays the result.
+    *
+    * @returns {void}
+    */
+    function callLoadCameraSettings() {
+      // Inform the user that camera settings are being loaded.
+      document.getElementById("output").innerText = "Loading camera settings..."
+      console.log("Trying to load camera settings.")
+
+      //ROS2 handling
+      request = new ROSLIB.ServiceRequest({"filename" : camera_settings_path});
+      loadCameraSettings.callService(request, function(result) {
+
+        // Check the result of the service call.
+        if (result.error.code == '0') {
+          getExposure();
+          getGain();
+          console.log(`Sucessfully loaded current camera settings.`);
+          document.getElementById("output").innerText = `Sucessfully loaded camera settings.`;
+        }
+        else {
+          document.getElementById("output").innerText = `Error while loading camera settings. \n Error code: ${result.error.code}, Error text: ${result.error.text}`;
+          console.log(`Error while loading camera settings. \n Error code: ${result.error.code} \n Error text: ${result.error.text}`);
+        }
+      });
+    }
+
+    /**
+    * Displays a warning message container.
+    *
+    * @returns {void}
+    */
+    function showWarning() {
+      document.getElementById('warning').style.display = 'block';
+    }
+
+    /**
+    * Confirms the launch process by hiding the warning, disabling the launch button,
+    * starting a progress bar, and initiating the launch routine.
+    *
+    * @returns {void}
+    */
+    function confirmLaunch() {
+      document.getElementById('warning').style.display = 'none';
+      const launchButton = document.getElementById("launchButton");
+      launchButton.disabled = true;
+      launchButton.innerText = "Launching...";
+
+
+      startProgressBar(45);
+
+      launch(); // Execute Launch
+    }
+
+    /**
+    * Executes the launch process using a ROS service call.
+    * Updates the UI based on whether the launch was successful or not.
+    *
+    * @returns {void}
+    */
+    function launch() {
+      console.log('Execute Launch Skript');
+      document.getElementById("output").innerText = `Starting kicker...`;
+      /*
+      //can be used when actions are working
+      launchGoal = new ROSLIB.ActionGoal({});
+      launchKickerActionClient.sendGoal(launchGoal, 
+        (feedback) => { console.log('[Feedback]', feedback.feedback);},
+        (result) => {
+          if (result.success) {
+            checkSystemStatus()
+          } else {
+            // Wenn der Befehl fehlschlägt, den Button wieder aktivieren.
+            const launchButton = document.getElementById("launchButton");
+            launchButton.disabled = false;
+            launchButton.innerText = "Launch";
+            document.getElementById("output").innerText = "Launch-Befehl fehlgeschlagen!";
+          }
+        }
+      );
+      */
+
+      //ROS2 handling
+      request = new ROSLIB.ServiceRequest({});
+      launchKicker.callService(request, function(result) {
+        console.log(result.message);
+        document.getElementById("output").innerText = result.message;
+        if (result.success) {
+          checkSystemStatus()
+        } else {
+          // Reactivate button when command fails
+          const launchButton = document.getElementById("launchButton");
+          launchButton.disabled = false;
+          launchButton.innerText = "Launch";
+        }
+      });
+    }
+    
+    /**
+    * Sends a request to stop the kicker process using a ROS service.
+    * Logs the service response.
+    *
+    * @returns {void}
+    */
+    function callStopKicker() {
+      console.log('Stopping Kicker...');
+      document.getElementById("output").innerText = `Stopping Kicker...`;
+      request = new ROSLIB.ServiceRequest({});
+      stopKicker.callService(request, function(result) {
+        console.log(result.message);
+      });
+    }
+
+    /**
+    * Starts a smooth animated progress bar for the specified duration.
+    * Provides visual feedback during long-running operations.
+    *
+    * @param {number} durationInSeconds - Duration in seconds for the progress bar to complete.
+    * @returns {void}
+    */
+    function startProgressBar(durationInSeconds) {
+      const progressBar = document.getElementById('progress-bar');
+      const loadingContainer = document.getElementById('loading-container');
+      
+      // Stopping old timers
+      if (progressBarInterval) clearInterval(progressBarInterval);
+
+      // Resetting and visualizing loading bar
+      loadingContainer.style.display = 'block';
+      progressBar.style.width = '0%';
+      progressBar.innerText = '0%';
+      let progress = 0;
+
+      // --- CHANGES FOR CLEANER ANIMATION ---
+      const updateInterval = 50; // Update every 50 ms
+      const totalUpdates = (durationInSeconds * 1000) / updateInterval;
+      const increment = 100 / totalUpdates; // Calculates smallest increment
+      // -----------------------------------------
+
+      progressBarInterval = setInterval(function() {
+        progress += increment;
+        if (progress >= 100) {
+          progress = 100; // Capping at 100
+          clearInterval(progressBarInterval);
+          progressBarInterval = null;
+        }
+        progressBar.style.width = progress + '%';
+        progressBar.innerText = progress.toFixed(1) + '%';
+      }, updateInterval);
+
+    }
+
+    /**
+    * Calls the camera calibration ROS service and evaluates which ArUco markers were detected.
+    * Displays a detailed message about the calibration result in the UI.
+    *
+    * @returns {void}
+    */
+    function calibrate() {
+      console.log('Calling /calibrate_roi service...');
+      document.getElementById("output").innerText = "Starting camera calibration...";
+
+      // Request is empty as service type does not have one.
+      var request = new ROSLIB.ServiceRequest({});
+
+      // Call the calibrate ROI service and process the response.
+      calibrateROIClient.callService(request, function(result) {
+        console.log('Calibrate service response:', result.message);
+
+        // Sort the detected marker IDs for consistent processing.
+        const markerArray = result.detected_marker_ids.sort();
+
+        // Check if the calibration was successful.
+        if(!result.success) {
+          console.error("Calibration failed.");
+          document.getElementById("output").innerText = "Calibration failed! No markers detected!";
+        }
+        else {
+          // If calibration was successful, determine which markers were not detected.
+          outputString = "";
+          undefindedMarkerArray = [];
+          for(let i = 1; i < 5; i++){
+            if (!markerArray.includes(i)) {
+              // Map marker IDs to their descriptive names (e.g., "bottom right").
+              switch (i) {
+                case 1: undefindedMarkerArray.push("bottom right");
+                  break;
+                case 2: undefindedMarkerArray.push("top right");
+                  break;
+                case 3: undefindedMarkerArray.push("bottom left");
+                  break;
+                case 4: undefindedMarkerArray.push("top left");
+                  break;
+              }
+            }
+          }
+          // Construct the output message based on the number of undetected markers.
+          switch (undefindedMarkerArray.length) {
+            case 0: outputString = "Calibration successful, all markers detected.";
+              break;
+            case 1: outputString = `Calibration successful, all markers except ${undefindedMarkerArray[0]} detected.`;
+              break;
+            default: 
+              outputString = "Following markers were not detected: ";
+              undefindedMarkerArray.forEach(element => {outputString += `${element}, `;});
+              outputString = outputString.slice(0, outputString.length-2) + "."; 
+          }
+
+          // Update the UI and log the calibration result.
+          document.getElementById("output").innerText = outputString;
+          console.log(outputString);
+        }
+        
+      });
+    }
+
+    /**
+    * Checks whether the camera streams are available via HTTP.
+    * On success, it displays both raw and detection camera feeds.
+    * On repeated failure, disables related UI functionality.
+    *
+    * @returns {void}
+    */
+    function checkCameraStream() {
+      // Enough to check for only one
+      fetch('http://localhost:8080/stream?topic=/vimbax_camera/image_raw', {mode: 'no-cors'})
+        .then(respone => {
+          
+          clearInterval(cameraCheckInterval);
+          document.getElementById('loadingMessage').style.display = 'none';
+
+          
+          // Iframe 1: Raw Image
+          const rawCameraFrame = document.getElementById('rawCameraView');
+          rawCameraFrame.src = "http://localhost:8080/stream?topic=/vimbax_camera/image_raw";
+          rawCameraFrame.style.display = 'block';
+
+          // Iframe 2: Ball Detection Image
+          const detectionCameraFrame = document.getElementById('detectionCameraView');
+          detectionCameraFrame.src = "http://localhost:8080/stream?topic=/ball_detection_img";
+          detectionCameraFrame.style.display = 'block';
+        })
+        .catch(error => {
+          // Server not ready yet
+          cameraCheckFailures++;
+          console.log(`Waiting for stream... Try ${cameraCheckFailures}/${MAX_CAMERA_FAILURES}`);
+
+          // NEU: Aufgabe-Mechanismus
+          if (cameraCheckFailures >= MAX_CAMERA_FAILURES) {
+            console.error("Camera stream not reachable after multiple attempts. Are the ROS nodes not running?");
+            clearInterval(cameraCheckInterval);
+            cameraCheckInterval = null;
+            
+            // Zwinge die UI in den inaktiven Zustand. Das ist der entscheidende Fix.
+            updateUIForSystemState(false); 
+          }
+        });
+    }
+
+    document.getElementById('input1').addEventListener('keydown', function(e) {
+        if(e.key == 'Enter') {
+            setExposure();
+        }
+    });
+
+    document.getElementById('input2').addEventListener('keydown', function(e) {
+        if(e.key == 'Enter') {
+            setGain();
+        }
+    });
+
+    //For testing only
+    function add() {
+      const int1 = document.getElementById('input1').value;
+      const int2 = document.getElementById('input2').value;
+      console.log('Add: ' + int1 + ", " + int2);
+      request = new ROSLIB.ServiceRequest({"a" : parseInt(int1), "b" : parseInt(int2)});
+      add_Two_Ints.callService(request, function(result) {
+        console.log(result.sum);
+        document.getElementById("output").innerText = result.sum;
+      });
+    }
+  </script>
+
+</body>
+</html>
